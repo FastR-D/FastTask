@@ -1,3 +1,4 @@
+import { startActivityTracking } from './activity-tracker'
 import { AccountMenu } from './AccountMenu'
 import {FastCASAccount} from './FastCASAccount'
 import {AdminUsers} from './AdminUsers'
@@ -140,6 +141,15 @@ function Login({ onLogin, initialError = '', registrationRequired = false }: { o
 function Workspace({ onLogout,requireFreshProfile=false }: { onLogout: () => void | Promise<void>;requireFreshProfile?:boolean }) {
   const [tab, setTab] = useState<Tab>('today')
   const [user, setUser] = useState<User | null>(()=>requireFreshProfile?null:readOfflineUser())
+  const activityContext = useRef({ user, tab })
+  activityContext.current = { user, tab }
+  useEffect(() => startActivityTracking({
+    context: () => {
+      const current = activityContext.current
+      return current.user && token.get() ? { identity: current.user.id, module: current.tab } : null
+    },
+    report: delta => request('/telemetry/activity', {method:'POST', body:JSON.stringify(delta), keepalive:true}, activityContext.current.user?.id),
+  }), [])
   const [profileError,setProfileError]=useState('')
   const [profileAttempt,setProfileAttempt]=useState(0)
   const timezone=user?timezoneOrDefault(user.timezone??''):undefined

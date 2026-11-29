@@ -28,6 +28,6 @@ func registerAuthLifecycle(lc fx.Lifecycle, auth *platformauth.Service, obs Life
 			obs.Started("auth")
 			return auth.EnsureAdmin(ctx)
 		},
-		OnStop: func(context.Context) error { obs.Stopped("auth"); return nil },
+		OnStop: func(context.Context) error { auth.Close(); obs.Stopped("auth"); return nil },
 	})
 }

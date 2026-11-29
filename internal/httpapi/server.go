@@ -141,6 +141,7 @@ func New(app *application.App, authService *platformauth.Service, cfg config.Con
 	server.registerFastResearch()
 	server.registerFastResearchIntegration()
 	server.registerWorkspaceSummary()
+	server.registerTelemetry()
 	server.static()
 	return server
 }
@@ -246,6 +247,8 @@ func operationStatus(id string) int {
 	case "delete-agent-thread", "delete-agent-attachment":
 		return http.StatusNoContent
 	case "generate-task-tree", "revise-task-tree", "generate-daily-plan", "generate-support-items", "create-conversation-message", "create-voice-transcription", "retry-agent-job":
+		return http.StatusAccepted
+	case "record-activity":
 		return http.StatusAccepted
 	case "auth-logout":
 		return http.StatusNoContent
@@ -558,6 +561,7 @@ func (s taskRoutes) RegisterRoutes(api huma.API) {
 		if err := s.app.CreateTaskWithExplicitPriority(ctx, principal(ctx).UserID, &task); err != nil {
 			return nil, mapError(err)
 		}
+		s.auth.RecordActivity(principal(ctx).UserID, "tasks", "tasks_created", 1, task.ID, "task-created:"+task.ID)
 		return &resourceResponse[persistence.Task]{ETag: application.StrongETag("task", task.ID, task.Revision), Body: task}, nil
 	})
 	type getInput struct {
@@ -683,6 +687,7 @@ func (s taskRoutes) RegisterRoutes(api huma.API) {
 		if err != nil {
 			return nil, mapError(err)
 		}
+		s.auth.RecordActivity(principal(ctx).UserID, "tasks", "tasks_completed", 1, task.ID, fmt.Sprintf("task-completed:%s:%d", task.ID, task.Revision))
 		return &resourceResponse[persistence.Task]{ETag: application.StrongETag("task", task.ID, task.Revision), Body: *task}, nil
 	})
 	register(api, "reopen-task", http.MethodPost, "/tasks/{task_id}/reopenings", "Reopen task", userSecurity(), func(ctx context.Context, input *completionInput) (*resourceResponse[persistence.Task], error) {

@@ -15,6 +15,7 @@ import (
 	fastcas "github.com/FastR-D/FastCAS/sdk/go"
 	"github.com/FastR-D/FastTask/internal/config"
 	"github.com/FastR-D/FastTask/internal/persistence"
+	"github.com/FastR-D/FastTask/internal/telemetry"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/argon2"
 	"gorm.io/gorm"
@@ -31,6 +32,7 @@ type Principal struct {
 }
 
 type Service struct {
+	telemetry        *telemetry.Client
 	store            *persistence.Store
 	config           config.Config
 	mu               sync.Mutex
@@ -60,7 +62,15 @@ type serviceClaims struct {
 }
 
 func New(store *persistence.Store, cfg config.Config) *Service {
-	return &Service{store: store, config: cfg, throttle: newLoginThrottle()}
+	s := &Service{store: store, config: cfg, throttle: newLoginThrottle()}
+	s.telemetry = telemetry.New(cfg, func(ctx context.Context, userID string) string {
+		var link persistence.FastCASLink
+		if store == nil || store.DB.WithContext(ctx).Table("fastcas_links AS l").Select("l.*").Joins("JOIN users u ON u.id = l.user_id").Where("l.issuer = ? AND l.client_id = ? AND l.user_id = ? AND l.state = 'active' AND u.status = 'active'", cfg.FastCASIssuer, cfg.FastCASClientID, userID).Take(&link).Error != nil {
+			return ""
+		}
+		return link.Subject
+	})
+	return s
 }
 
 func WithPrincipal(ctx context.Context, principal Principal) context.Context {
