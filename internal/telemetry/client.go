@@ -120,6 +120,7 @@ func (c *Client) run() {
 		}
 		req.SetBasicAuth(url.QueryEscape(c.clientID), url.QueryEscape(c.secret))
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-FastCAS-Activity-Aggregation", "daily")
 		if res, err := c.eventsHTTP.Do(req); err == nil {
 			_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 4096))
 			res.Body.Close()
