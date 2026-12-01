@@ -7,7 +7,7 @@
 | 项目 | 当前配置 |
 | --- | --- |
 | 公网入口 | `https://task.fastrd.io` |
-| 实际源站 SSH | `ssh root@47.110.133.67` |
+| 实际源站 SSH | `ssh fastrd`，由本机私有 SSH 配置解析 |
 | 项目目录 | `/home/dev/FastTask` |
 | 配置文件 | `/home/dev/FastTask/.env` |
 | 数据库 | `/home/dev/FastTask/data/fasttask.db` |
@@ -22,7 +22,7 @@
 读取服务状态：
 
 ```bash
-ssh root@47.110.133.67 'runuser -u dev -- env XDG_RUNTIME_DIR=/run/user/$(id -u dev) systemctl --user status fasttask.service --no-pager'
+ssh fastrd 'systemctl --user status fasttask.service --no-pager'
 ```
 
 生成一致性数据库备份时，使用源站当前版本的程序：

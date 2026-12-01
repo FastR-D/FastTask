@@ -2,7 +2,7 @@ export const FASTRESEARCH_ORIGIN = 'https://fastrd.io'
 export const FASTRESEARCH_WORKSPACE = `${FASTRESEARCH_ORIGIN}/workspace`
 const officialPages = {
   fastwrite: 'https://fastrd.io/write/', fastread: 'https://fastrd.io/read/',
-  fastnews: 'https://47.110.133.67/news/', fastppt: 'https://fastrd.io/fastppt/',
+  fastnews: 'https://news.fastrd.io/', fastppt: 'https://fastrd.io/fastppt/',
 } as const
 type OfficialSystem = keyof typeof officialPages
 

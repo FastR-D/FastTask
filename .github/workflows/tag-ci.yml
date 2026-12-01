@@ -71,6 +71,7 @@ jobs:
     uses: FastR-D/FastDeploy/.github/workflows/deploy.yml@2c110299474085bca0035fc277ca6e4951981208
     with:
       app: fasttask
+      transport: full
       artifact-name: release-${{ github.sha }}
       # These values are literal KEY=value entries; do not add shell quotes.
       # Code-relative paths are supplied by the trusted FastDeploy server profile.

@@ -41,7 +41,7 @@ npm --prefix web run test:gantt:browser
 
 ## 生产数据副本
 
-源站为 `root@47.110.133.67`，应用目录 `/home/dev/FastTask`。从运行中的生产服务通过其当前程序生成一致性备份，并执行完整性校验；附件和音频目录另行复制。
+源站通过私有 SSH 别名 `fastrd` 接入，应用目录 `/home/dev/FastTask`。使用生产服务的当前程序生成一致性备份并校验完整性，附件和音频目录另行复制。
 
 - 源站备份：`/home/dev/FastTask-backups/gantt-test-seed-20261110/production.db`。
 - 本机备份及部署资料：`backups/gantt-test-20261110/`，目录权限 `0700`，凭据文件权限 `0600`。

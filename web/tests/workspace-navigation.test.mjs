@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FASTRESEARCH_WORKSPACE, launchModuleWorkspace, officialWorkspaceSystem, workspaceURL } from '../src/workspace-navigation.ts';
 
-const pages = {fastwrite:'https://fastrd.io/write/',fastread:'https://fastrd.io/read/',fastnews:'https://47.110.133.67/news/',fastppt:'https://fastrd.io/fastppt/'};
+const pages = {fastwrite:'https://fastrd.io/write/',fastread:'https://fastrd.io/read/',fastnews:'https://news.fastrd.io/',fastppt:'https://fastrd.io/fastppt/'};
 const input = system => ({url:pages[system],system,ownerId:'ft-owner'});
 function fixture(overrides = {}) {
   const events = [], hub = [], navigations = [];

@@ -5,7 +5,7 @@ package application
 var portalWorkspacePages = map[string]string{
 	"fastwrite": "https://fastrd.io/write/",
 	"fastread":  "https://fastrd.io/read/",
-	"fastnews":  "https://47.110.133.67/news/",
+	"fastnews":  "https://news.fastrd.io/",
 	"fastppt":   "https://fastrd.io/fastppt/",
 }
 
