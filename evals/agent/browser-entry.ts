@@ -36,7 +36,7 @@ fixture.fixtureRun=(async()=>{
   globalThis.fetch=async(url)=>{
    const path=String(url)
    if(path.endsWith('/agent/tools'))return new Response(JSON.stringify({tools:[]}),{headers:{ETag:'fixture','Content-Type':'application/json'}})
-   if(path.endsWith('/agent/runs')){grants++;current='B';token.set(access('B'));return new Response(JSON.stringify({harness_token:'old-A-capability',thread_id:'A-thread',libfx_version:'0.0.10',prompt:'A prompt'}),{headers:{'Content-Type':'application/json'}})}
+   if(path.endsWith('/agent/runs')){grants++;current='B';token.set(access('B'));return new Response(JSON.stringify({harness_token:'old-A-capability',thread_id:'A-thread',libfx_version:'0.0.21',prompt:'A prompt'}),{headers:{'Content-Type':'application/json'}})}
    modelRequests++;throw new Error('old owner must not drive a new host')
   }
   let refused=false

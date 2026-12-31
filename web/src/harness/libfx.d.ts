@@ -1,11 +1,5 @@
-// libfx@0.0.10 ships no type declarations at all: its package.json has neither "types" nor
-// "typings" and the tarball contains no .d.ts (doc/harness.md §3.8). This file is our snapshot of
-// the API FastTask actually uses, read off node_modules/libfx/fx-sdk.js at 0.0.10.
-//
-// It is NOT authoritative. Upgrading libfx means re-reading the source, and harness.contract.test.ts
-// asserts the runtime shape we depend on so a silent change fails a test instead of a user's
-// conversation.
-//
+// FastTask's narrow contract for the single-conversation engine in libfx 0.0.21.
+// Exercise it against the real SDK in tests/harness-contract.test.mjs.
 // Two rules from §3.1 are enforced by harness.boundary.test.ts: nothing outside web/src/harness/
 // may import libfx, and no type below may leak into the UI layer.
 
@@ -103,7 +97,7 @@ declare module 'libfx' {
     onPermission?: (request: unknown) => Promise<string | null>
   }
 
-  export function createFxAgent(options: CreateFxAgentOptions): Promise<FxAgent>
+  export function createFxEngine(options: CreateFxAgentOptions): Promise<FxAgent>
 
   /** Browser-side JSPI probe. libfx's browser entry exports this instead of getBackendInfo, which
    *  only exists in the Node entry (doc/harness.md §3.2 records the difference). */

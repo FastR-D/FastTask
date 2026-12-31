@@ -1,6 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { createRequire } from 'node:module'
-import { existsSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { driveSidecarRun, type SidecarAgentFactory, type SidecarRunRequest } from '../../web/src/harness/sidecar-driver'
@@ -29,7 +28,7 @@ function readConfig(env: NodeJS.ProcessEnv): Config {
     secret: env.FASTTASK_SIDECAR_SECRET ?? '',
     serverOrigin: env.FASTTASK_SERVER_ORIGIN ?? 'http://127.0.0.1:10000',
     webRoot: env.FASTTASK_WEB_ROOT ?? join(dirname(process.cwd()), 'web'),
-    libfxVersion: env.FASTTASK_LIBFX_VERSION ?? '0.0.10',
+    libfxVersion: env.FASTTASK_LIBFX_VERSION ?? '0.0.21',
   }
 }
 
@@ -42,31 +41,15 @@ export async function loadLibfx(webRoot: string): Promise<{ createFxAgent: unkno
   const root = isAbsolute(webRoot) ? webRoot : join(process.cwd(), webRoot)
   const require = createRequire(join(root, 'package.json'))
   const entry = require.resolve('libfx/node')
-  // libfx's exports map does not expose package.json, so the package directory is derived from a module it
-  // does expose. The native addon sits next to it, and its presence is what the health check reports
-  // (§8.2: without it libfx falls back to Node's WASM backend, which on some versions needs a flag).
-  const packageDir = dirname(require.resolve('libfx/wasm'))
-  const nativeAddon = existsSync(join(packageDir, `libfx.${process.platform}-${process.arch}.node`))
-  // libfx's Node entry is CommonJS, so import() nests its exports under `default`; the ESM entry would not.
-  // Accepting either shape is what keeps this working across a libfx that changes its packaging.
-  const loaded = (await import(pathToFileURL(entry).href)) as Record<string, unknown>
-  const module = pickExports(loaded)
-  if (typeof module.createFxAgent !== 'function') {
-    throw new Error('libfx/node did not export createFxAgent')
+  // FastTask owns checkpoint persistence. Use the single-conversation engine,
+  // and let libfx detect the platform-specific optional native package.
+  const loaded = await import(pathToFileURL(entry).href)
+  const sdk = loaded.default ?? loaded
+  if (typeof sdk.createFxEngine !== 'function') {
+    throw new Error('libfx/node did not export createFxEngine')
   }
-  return { createFxAgent: module.createFxAgent, nativeAddon }
-}
-
-/** pickExports unwraps the CommonJS interop shapes Node's import() produces. */
-function pickExports(loaded: Record<string, unknown>): Record<string, unknown> {
-  if (typeof loaded.createFxAgent === 'function') return loaded
-  for (const key of ['default', 'module.exports']) {
-    const candidate = loaded[key]
-    if (candidate && typeof candidate === 'object' && typeof (candidate as Record<string, unknown>).createFxAgent === 'function') {
-      return candidate as Record<string, unknown>
-    }
-  }
-  return loaded
+  const info = await sdk.getBackendInfo()
+  return { createFxAgent: sdk.createFxEngine, nativeAddon: info.backend === 'native' }
 }
 
 /** parseEndpoint turns the configured endpoint into a listen target, refusing anything that is not this

@@ -1,7 +1,7 @@
 import { registerHooks } from 'node:module'
 import { readFile } from 'node:fs/promises'
 registerHooks({resolve(specifier,context,next){if(context.parentURL?.includes('/src/harness/')&&specifier.startsWith('./')&&!/\.[a-z]+$/i.test(specifier))return next(`${specifier}.ts`,context);return next(specifier,context)}})
-const { createFxAgent }=await import('../../web/node_modules/libfx/node.js')
+const { createFxEngine: createFxAgent }=await import('../../web/node_modules/libfx/node.js')
 const { driveSharedRun }=await import('../../web/src/harness/run-driver.ts')
 let raw='';for await(const chunk of process.stdin)raw+=chunk
 const input=JSON.parse(raw)

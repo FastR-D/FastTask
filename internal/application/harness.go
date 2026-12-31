@@ -60,7 +60,7 @@ const (
 	InstructionsLimit = 64 * 1024
 	// LibfxVersion is the pinned harness version (§4.6). A checkpoint written by
 	// another version takes the degraded path (§6.3).
-	LibfxVersion = "0.0.10"
+	LibfxVersion = "0.0.21"
 	// toolManifestWarnAt is libfx's 64-tool ceiling minus slack (§3.4).
 	toolManifestWarnAt = 60
 	// approvalPollSegment bounds one long-poll segment so a proxy in between cannot cut the wait

@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 registerHooks({resolve(specifier,context,next){if(context.parentURL?.includes('/src/harness/')&&specifier.startsWith('./')&&!/\.[a-z]+$/i.test(specifier))return next(`${specifier}.ts`,context);return next(specifier,context);}});
-const {createFxAgent}=await import('libfx/node');
+const {createFxEngine:createFxAgent}=await import('libfx/node');
 const {createGatewayFetch}=await import('../src/harness/shim.ts');
 const {buildHostTools}=await import('../src/harness/tools.ts');
 const {ToolCallBindings}=await import('../src/harness/tool-identity.ts');

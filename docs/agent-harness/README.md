@@ -112,7 +112,7 @@ I04 是“稳定身份下至多一次开始执行 + 可核对结果”，不是�
     "context_revision": 4,
     "baseline_id": null,
     "checkpoint_through_message_seq": 6,
-    "libfx_version": "0.0.10"
+    "libfx_version": "0.0.21"
   },
   "policy": {
     "max_model_turns": 8,

@@ -1,4 +1,4 @@
-export { createFxAgent, supportsJspi } from 'libfx/wasm'
+export { createFxEngine as createFxAgent, supportsJspi } from 'libfx/wasm'
 // The types travel through here too, so this file stays the single place that names libfx. A type-only
 // import from the package root would be erased at runtime, but it would also be one keystroke away from
 // a value import that drags fx-term.wasm back into the bundle.
